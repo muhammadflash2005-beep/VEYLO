@@ -21,6 +21,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
@@ -44,6 +45,8 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun VeyloHome(onOpenRelease: (String) -> Unit) {
+    val context = LocalContext.current
+    var deviceId by remember { mutableStateOf("Generating secure device identity…") }
     var address by remember { mutableStateOf("") }
     var status by remember { mutableStateOf("Not connected") }
     var updateStatus by remember { mutableStateOf("Updates have not been checked yet.") }
@@ -51,11 +54,24 @@ private fun VeyloHome(onOpenRelease: (String) -> Unit) {
     var latestVersion by remember { mutableStateOf<String?>(null) }
     var checking by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    LaunchedEffect(Unit) {
+        deviceId = withContext(Dispatchers.IO) {
+            runCatching { DeviceIdentity.getOrCreate(context).deviceId }.getOrElse { "Identity unavailable: ${it.message ?: "unknown error"}" }
+        }
+    }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text("VEYLO", style = MaterialTheme.typography.headlineLarge)
             Text("Secure remote access. Your devices, your permission.")
+            Card(shape = RoundedCornerShape(18.dp)) {
+                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("This device", style = MaterialTheme.typography.titleMedium)
+                    Text("Secure device ID", style = MaterialTheme.typography.labelMedium)
+                    Text(deviceId, style = MaterialTheme.typography.bodySmall)
+                    Text("The private key is generated and kept inside Android Keystore. It is not uploaded or shared.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
+                }
+            }
             Card(shape = RoundedCornerShape(18.dp)) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text("Connect to a Windows host", style = MaterialTheme.typography.titleMedium)

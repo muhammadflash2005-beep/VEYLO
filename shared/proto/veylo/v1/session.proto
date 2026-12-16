@@ -1,0 +1,33 @@
+syntax = "proto3";
+package veylo.v1;
+option go_package = "github.com/muhammadflash2005-beep/VEYLO/shared/gen/go/veylo/v1;veylo";
+
+import "veylo/v1/common.proto";
+
+enum SessionState {
+  SESSION_STATE_UNSPECIFIED = 0;
+  SESSION_STATE_REQUESTED = 1;
+  SESSION_STATE_AUTHORIZING = 2;
+  SESSION_STATE_NEGOTIATING = 3;
+  SESSION_STATE_CONNECTED = 4;
+  SESSION_STATE_RECONNECTING = 5;
+  SESSION_STATE_DISCONNECTED = 6;
+  SESSION_STATE_DENIED = 7;
+}
+message SessionRequest {
+  string request_id = 1;
+  string host_device_id = 2;
+  PermissionSet requested_permissions = 3;
+  bool unattended_authorization_requested = 4;
+}
+message SessionDecision {
+  string request_id = 1;
+  bool approved = 2;
+  PermissionSet granted_permissions = 3;
+  string denial_reason = 4;
+}
+message SessionStatus {
+  string session_id = 1;
+  SessionState state = 2;
+  Error error = 3;
+}

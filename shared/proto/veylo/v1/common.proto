@@ -1,0 +1,12 @@
+syntax = "proto3";
+package veylo.v1;
+option go_package = "github.com/muhammadflash2005-beep/VEYLO/shared/gen/go/veylo/v1;veylo";
+
+message DeviceRef { string device_id = 1; }
+message Error { string code = 1; string message = 2; bool retryable = 3; }
+message PermissionSet {
+  bool view_screen = 1;
+  bool control_input = 2;
+  bool transfer_files = 3;
+  bool clipboard = 4;
+}

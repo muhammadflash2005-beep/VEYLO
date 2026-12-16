@@ -30,7 +30,7 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 
-private const val CURRENT_VERSION = "0.1.0"
+private val CURRENT_VERSION = BuildConfig.VERSION_NAME
 private const val RELEASE_API = "https://api.github.com/repos/muhammadflash2005-beep/VEYLO/releases/latest"
 
 class MainActivity : ComponentActivity() {

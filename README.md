@@ -36,7 +36,7 @@ cd android
 gradle assembleDebug
 ```
 
-The API currently exposes `GET /healthz` and `GET /readyz`. No credentials, pairing or remote-control endpoints are exposed yet.
+The API currently exposes `GET /healthz` and `GET /readyz`. No credentials, pairing or remote-control endpoints are exposed yet.\n\n## Updates\n\nThe Android app includes an update-check section that reads the latest public GitHub Release metadata from `muhammadflash2005-beep/VEYLO`. It opens the official release page for a user-confirmed download; it does not silently install APKs. Basic public-release checks require no API key or GitHub token. A production updater still needs signed release artifacts, checksum/signature verification, and a Windows installer update flow.
 
 ## Security
 

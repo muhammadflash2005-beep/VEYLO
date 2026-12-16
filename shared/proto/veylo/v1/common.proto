@@ -9,4 +9,95 @@ message PermissionSet {
   bool control_input = 2;
   bool transfer_files = 3;
   bool clipboard = 4;
+  bool remote_camera = 5;
+  bool remote_audio = 6;
+}
+enum Platform {
+  PLATFORM_UNSPECIFIED = 0;
+  PLATFORM_ANDROID = 1;
+  PLATFORM_WINDOWS = 2;
+}
+message Device {
+  string device_id = 1;
+  string display_name = 2;
+  Platform platform = 3;
+  string app_version = 4;
+  bool online = 5;
+  int64 last_seen_unix_ms = 6;
+  bool unattended_access_enabled = 7;
+}
+message QualityProfile {
+  enum Preset {
+    PRESET_UNSPECIFIED = 0;
+    PRESET_SPEED = 1;
+    PRESET_BALANCED = 2;
+    PRESET_QUALITY = 3;
+    PRESET_CUSTOM = 4;
+  }
+  Preset preset = 1;
+  uint32 max_width = 2;
+  uint32 max_height = 3;
+  uint32 max_fps = 4;
+  uint32 max_bitrate_kbps = 5;
+}
+message PointerInput {
+  enum Action {
+    ACTION_UNSPECIFIED = 0;
+    ACTION_MOVE = 1;
+    ACTION_DOWN = 2;
+    ACTION_UP = 3;
+    ACTION_SCROLL = 4;
+  }
+  Action action = 1;
+  float normalized_x = 2;
+  float normalized_y = 3;
+  sint32 button = 4;
+  float scroll_x = 5;
+  float scroll_y = 6;
+  uint64 sequence = 7;
+}
+message KeyboardInput {
+  enum Action {
+    ACTION_UNSPECIFIED = 0;
+    ACTION_KEY_DOWN = 1;
+    ACTION_KEY_UP = 2;
+    ACTION_TEXT = 3;
+  }
+  Action action = 1;
+  uint32 key_code = 2;
+  string text = 3;
+  uint64 sequence = 4;
+}
+message FileOffer {
+  string transfer_id = 1;
+  string file_name = 2;
+  uint64 file_size = 3;
+  string mime_type = 4;
+  string sha256 = 5;
+}
+message FileChunk {
+  string transfer_id = 1;
+  uint64 offset = 2;
+  bytes data = 3;
+  bool final_chunk = 4;
+}
+message FileChunkAck {
+  string transfer_id = 1;
+  uint64 next_offset = 2;
+}
+message TransferControl {
+  enum Action {
+    ACTION_UNSPECIFIED = 0;
+    ACTION_ACCEPT = 1;
+    ACTION_REJECT = 2;
+    ACTION_CANCEL = 3;
+    ACTION_PAUSE = 4;
+    ACTION_RESUME = 5;
+  }
+  string transfer_id = 1;
+  Action action = 2;
+}
+message ClipboardText {
+  string text = 1;
+  uint64 revision = 2;
 }

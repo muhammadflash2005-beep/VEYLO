@@ -1,0 +1,37 @@
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Android / Gradle
+.gradle/
+**/build/
+local.properties
+*.iml
+.cxx/
+.externalNativeBuild/
+
+# Rust
+target/
+Cargo.lock
+
+# Go
+bin/
+*.exe
+*.test
+coverage.out
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+
+# Generated artifacts
+artifacts/
+dist/

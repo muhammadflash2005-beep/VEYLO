@@ -1,5 +1,7 @@
 package com.veylo.controller
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -21,18 +23,35 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+
+private const val CURRENT_VERSION = "0.1.0"
+private const val RELEASE_API = "https://api.github.com/repos/muhammadflash2005-beep/VEYLO/releases/latest"
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { MaterialTheme { VeyloHome() } }
+        setContent { MaterialTheme { VeyloHome(onOpenRelease = { url ->
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        }) } }
     }
 }
 
 @Composable
-private fun VeyloHome() {
+private fun VeyloHome(onOpenRelease: (String) -> Unit) {
     var address by remember { mutableStateOf("") }
     var status by remember { mutableStateOf("Not connected") }
+    var updateStatus by remember { mutableStateOf("Updates have not been checked yet.") }
+    var releaseUrl by remember { mutableStateOf<String?>(null) }
+    var latestVersion by remember { mutableStateOf<String?>(null) }
+    var checking by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text("VEYLO", style = MaterialTheme.typography.headlineLarge)
@@ -55,9 +74,72 @@ private fun VeyloHome() {
                 Text("Connection status")
                 Text(status, color = MaterialTheme.colorScheme.secondary)
             }
-            Spacer(Modifier.height(8.dp))
+            Card(shape = RoundedCornerShape(18.dp)) {
+                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("Auto Updates", style = MaterialTheme.typography.titleMedium)
+                    Text("Installed version: $CURRENT_VERSION")
+                    Text(updateStatus, color = MaterialTheme.colorScheme.secondary)
+                    Button(
+                        enabled = !checking,
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = {
+                            checking = true
+                            updateStatus = "Checking GitHub Releases…"
+                            scope.launch {
+                                val result = withContext(Dispatchers.IO) { checkLatestRelease() }
+                                latestVersion = result?.first
+                                releaseUrl = result?.second
+                                updateStatus = when {
+                                    result == null -> "Could not check for updates. Check your internet connection and try again."
+                                    isNewerVersion(result.first, CURRENT_VERSION) -> "VEYLO ${result.first} is available."
+                                    else -> "You're up to date."
+                                }
+                                checking = false
+                            }
+                        }
+                    ) { Text(if (checking) "Checking…" else "Check for updates") }
+                    if (latestVersion != null && releaseUrl != null && isNewerVersion(latestVersion!!, CURRENT_VERSION)) {
+                        Button(onClick = { onOpenRelease(releaseUrl!!) }, modifier = Modifier.fillMaxWidth()) {
+                            Text("View update download")
+                        }
+                    }
+                    Text("Updates are checked against the public VEYLO GitHub Releases page. Installation is user-confirmed.")
+                }
+            }
+            Spacer(Modifier.height(4.dp))
             Text("Milestone 1 · Application foundation", style = MaterialTheme.typography.labelLarge)
-            Text("No remote-control session can start until device identity, pairing and host approval are implemented.")
+            Text("Pairing, identity, remote viewing and control are still under implementation.")
         }
     }
+}
+
+private fun checkLatestRelease(): Pair<String, String>? {
+    val connection = (URL(RELEASE_API).openConnection() as HttpURLConnection).apply {
+        requestMethod = "GET"
+        connectTimeout = 8000
+        readTimeout = 8000
+        setRequestProperty("Accept", "application/vnd.github+json")
+        setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
+    }
+    return try {
+        if (connection.responseCode !in 200..299) return null
+        val json = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
+        val version = json.optString("tag_name").removePrefix("v").takeIf { it.isNotBlank() } ?: return null
+        val url = json.optString("html_url").takeIf { it.startsWith("https://github.com/") } ?: return null
+        version to url
+    } finally {
+        connection.disconnect()
+    }
+}
+
+private fun isNewerVersion(candidate: String, installed: String): Boolean {
+    fun parts(value: String) = value.split(".").map { it.toIntOrNull() ?: 0 }
+    val a = parts(candidate)
+    val b = parts(installed)
+    for (i in 0 until maxOf(a.size, b.size)) {
+        val left = a.getOrElse(i) { 0 }
+        val right = b.getOrElse(i) { 0 }
+        if (left != right) return left > right
+    }
+    return false
 }

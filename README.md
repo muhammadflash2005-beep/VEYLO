@@ -41,7 +41,7 @@ The API currently exposes `GET /healthz` and `GET /readyz`. No credentials, pair
 
 ## Release and update pipeline
 
-Pushing a version tag such as `v0.1.1` starts `.github/workflows/release.yml`. It builds a signed Android release APK, builds the Windows x64 host-agent ZIP, calculates SHA-256 checksums and publishes a GitHub Release. The Android app's Auto Updates section checks the latest public release. The Windows host agent supports `--update-check` and prints the release page when an update is available.
+Pushing a version tag such as `v1.1.0` starts `.github/workflows/release.yml`. It builds a signed Android release APK, builds the Windows x64 host-agent ZIP, calculates SHA-256 checksums and publishes a GitHub Release. The Android app's Auto Updates section checks the latest public release. The Windows host agent supports `--update-check` and prints the release page when an update is available.
 
 The updater currently **checks and directs the user to the release**; it does not silently install or replace application files. Android installation remains subject to Android's package-installer confirmation. Windows package replacement/installer automation is not yet implemented. The Windows executable is currently a development host-agent scaffold, not a remote-access host.
 
@@ -67,8 +67,8 @@ Copy the base64 output into `ANDROID_KEYSTORE_BASE64`; enter the passwords and a
 
 After adding the four secrets, create and push a new version tag from the implementation branch:
 ```sh
-git tag v0.1.1
-git push origin v0.1.1
+git tag v1.1.0
+git push origin v1.1.0
 ```
 The workflow publishes `VEYLO-android.apk`, `VEYLO-windows-x64.zip` and `SHA256SUMS.txt` to the GitHub Releases page. Use a new tag for every release; do not reuse a version tag.
 

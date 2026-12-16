@@ -1,7 +1,6 @@
 syntax = "proto3";
 package veylo.v1;
 option go_package = "github.com/muhammadflash2005-beep/VEYLO/shared/gen/go/veylo/v1;veylo";
-
 import "veylo/v1/common.proto";
 
 enum SessionState {
@@ -13,21 +12,67 @@ enum SessionState {
   SESSION_STATE_RECONNECTING = 5;
   SESSION_STATE_DISCONNECTED = 6;
   SESSION_STATE_DENIED = 7;
+  SESSION_STATE_EXPIRED = 8;
+}
+message PairingRequest {
+  string pairing_code = 1;
+  string device_name = 2;
+  Platform platform = 3;
+  string app_version = 4;
+  string public_key = 5;
+}
+message PairingDecision {
+  bool approved = 1;
+  string device_id = 2;
+  string reason = 3;
 }
 message SessionRequest {
   string request_id = 1;
-  string host_device_id = 2;
-  PermissionSet requested_permissions = 3;
-  bool unattended_authorization_requested = 4;
+  string controller_device_id = 2;
+  string host_device_id = 3;
+  PermissionSet requested_permissions = 4;
+  bool unattended_authorization_requested = 5;
+  uint32 protocol_version = 6;
+  int64 expires_at_unix_ms = 7;
 }
 message SessionDecision {
   string request_id = 1;
   bool approved = 2;
   PermissionSet granted_permissions = 3;
   string denial_reason = 4;
+  int64 expires_at_unix_ms = 5;
 }
 message SessionStatus {
   string session_id = 1;
   SessionState state = 2;
   Error error = 3;
+  PermissionSet granted_permissions = 4;
 }
+message SignallingEnvelope {
+  string session_id = 1;
+  string sender_device_id = 2;
+  uint32 protocol_version = 3;
+  oneof payload {
+    string sdp_offer = 4;
+    string sdp_answer = 5;
+    string ice_candidate = 6;
+    SessionStatus status = 7;
+  }
+}
+message SessionControl {
+  enum Action {
+    ACTION_UNSPECIFIED = 0;
+    ACTION_KEEPALIVE = 1;
+    ACTION_END = 2;
+    ACTION_REVOKE_UNATTENDED = 3;
+  }
+  string session_id = 1;
+  Action action = 2;
+  string reason = 3;
+}
+message CameraRequest {
+  bool enabled = 1;
+  string camera_id = 2;
+}
+message AudioRequest { bool enabled = 1; }
+message QualityRequest { QualityProfile profile = 1; }

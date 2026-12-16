@@ -4,7 +4,7 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-val releaseVersion = providers.gradleProperty("veyloVersion").orElse("0.1.0").get()
+val releaseVersion = providers.gradleProperty("veyloVersion").orElse("1.1.0").get()
 val releaseVersionCode = providers.gradleProperty("veyloVersionCode").orElse("1").get().toInt()
 
 android {
